@@ -561,7 +561,10 @@
               '<label>关注方向<select name="topic" required><option value="">请选择</option><option>报名流程</option><option>课程与升学</option><option>住宿生活</option><option>资助政策</option></select><span class="field-error">请选择关注方向</span></label>',
               '<label class="full">咨询内容<textarea name="message" required></textarea><span class="field-error">请填写咨询内容</span></label>',
               '</div>',
-              '<div class="form-actions"><button type="submit">提交咨询</button></div>',
+              '<div class="form-actions">',
+              '<p class="form-save-status" role="status"></p>',
+              '<button type="submit">提交咨询</button>',
+              '</div>',
               '</form>',
               '<p>提交后会在本机临时保存，正式沟通仍以学校公开联系方式为准。</p>'
             ].join('')
@@ -578,7 +581,10 @@
               '<label>参观人数<select name="count" required><option value="">请选择</option><option>1 人</option><option>2 人</option><option>3 人</option><option>4 人及以上</option></select><span class="field-error">请选择参观人数</span></label>',
               '<label class="full">备注<textarea name="message"></textarea></label>',
               '</div>',
-              '<div class="form-actions"><button type="submit">提交预约</button></div>',
+              '<div class="form-actions">',
+              '<p class="form-save-status" role="status"></p>',
+              '<button type="submit">提交预约</button>',
+              '</div>',
               '</form>',
               '<p>预约信息会在本机临时保存，正式开放日安排请以学校公告为准。</p>'
             ].join('')
@@ -756,6 +762,7 @@
             return;
           }
 
+          var saveStatus = form.querySelector('.form-save-status');
           var dateInput = form.querySelector('input[type="date"]');
           if (dateInput) {
             var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -786,6 +793,7 @@
             });
 
             if (!isValid) {
+              saveStatus.textContent = '';
               showToast('请补全标记的必填信息。');
               return;
             }
@@ -801,11 +809,12 @@
                 data: payload
               }));
             } catch (error) {
-              // 本地存储不可用时仍然给用户提交反馈。
+              saveStatus.textContent = '无法保存到此浏览器，填写内容仍在表单中。请重试。';
+              return;
             }
 
             closeModal();
-            showToast(type === 'visit' ? '开放日预约已在本机保存。' : '招生咨询已在本机保存。');
+            showToast(type === 'visit' ? '开放日预约演示记录已保存在此浏览器中。' : '招生咨询演示记录已保存在此浏览器中。');
           });
         }
 
