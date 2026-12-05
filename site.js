@@ -16,27 +16,43 @@
         return;
       }
 
+      var videoLabel = trigger.getAttribute('aria-label') || '校园宣传视频';
+
       trigger.addEventListener('click', function () {
         var video = document.createElement('video');
-        var source = document.createElement('source');
+        var shouldFocusPlayer = document.activeElement === trigger;
 
         video.controls = true;
         video.playsInline = true;
         video.autoplay = true;
         video.preload = 'auto';
-        video.setAttribute('aria-label', trigger.getAttribute('aria-label') || '校园宣传视频');
-
-        source.src = videoSrc;
-        source.type = 'video/mp4';
-        video.appendChild(source);
+        video.setAttribute('aria-label', videoLabel);
         video.appendChild(document.createTextNode('当前浏览器不支持直接播放视频，请下载后查看。'));
 
         frame.classList.add('is-video-loading', 'is-video-loaded');
         video.addEventListener('canplay', function () {
           frame.classList.remove('is-video-loading');
         }, { once: true });
-        frame.replaceChildren(video);
-        video.load();
+        video.addEventListener('error', function () {
+          var shouldFocusRetry = document.activeElement === video;
+          var playLabel = trigger.querySelector('.video-play-button');
+
+          frame.classList.remove('is-video-loading', 'is-video-loaded');
+          trigger.setAttribute('aria-label', '校园宣传视频无法播放，重试');
+          if (playLabel) {
+            playLabel.textContent = '视频无法播放，重试';
+          }
+          video.replaceWith(trigger);
+          if (shouldFocusRetry) {
+            trigger.focus({ preventScroll: true });
+          }
+        }, { once: true });
+
+        trigger.replaceWith(video);
+        if (shouldFocusPlayer) {
+          video.focus({ preventScroll: true });
+        }
+        video.src = videoSrc;
 
         if (typeof video.play === 'function') {
           var playback = video.play();
@@ -44,7 +60,7 @@
             playback.catch(function () {});
           }
         }
-      }, { once: true });
+      });
     });
   }
 
